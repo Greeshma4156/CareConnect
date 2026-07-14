@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard</title>
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(to bottom right, #FFD5E1, #C9EAF3);
+    }
+    h1 {
+      font-size: 28px;
+      color: #333;
+      margin-top: 20px;
+    }
+    .dashboard {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 25px;
+      max-width: 700px;
+      margin: 40px auto;
+      padding: 30px;
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+    }
+    .icon-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 25px;
+      background: #f9f9f9;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      transition: transform 0.3s, box-shadow 0.3s;
+      cursor: pointer;
+    }
+    .icon-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+      background: #e8f5fe;
+    }
+    .icon-card img {
+      width: 80px;
+      height: 80px;
+    }
+    .icon-card p {
+      margin: 12px 0 0;
+      font-weight: bold;
+      font-size: 18px;
+      color: #222;
+    }
+    .back-btn {
+      margin-top: 30px;
+      padding: 12px 25px;
+      font-size: 18px;
+      color: white;
+      background: #007bff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.2s;
+    }
+    .back-btn:hover {
+      background: #0056b3;
+      transform: scale(1.05);
+    }
+  </style>
+</head>
+<body>
+  <h1>Welcome to CareConnect</h1>
+  <div class="dashboard">
+    <div class="icon-card" onclick="location.href='digital-prescription.html';">
+      <img src="dp.jpg" alt="Digital Prescription">
+      <p>Digital Prescription</p>
+    </div>
+    <div class="icon-card" onclick="location.href='ai_consultation.html';">
+      <img src="ai.jpg" alt="AI Consultation">
+      <p>AI Consultation</p>
+    </div>
+    <div class="icon-card" onclick="location.href='medical-reminder.html';">
+      <img src="rem.jpg" alt="Medicine Reminders">
+      <p>Medical Reminders</p>
+    </div>
+    <div class="icon-card" onclick="location.href='medicine-donation.html';">
+      <img src="md.jpg" alt="Medicine Donation">
+      <p>Medicine Donation</p>
+    </div>
+  </div>
+  <button class="back-btn" onclick="location.href='index.html';">Back to Home</button>
+</body>
+</html>

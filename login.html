@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CareConnect - Login</title>
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: linear-gradient(to bottom right, #FFD5E1, #C9EAF3);
+    }
+    .container {
+      text-align: center;
+      max-width: 400px;
+      width: 90%;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      border-radius: 20px;
+      padding: 20px;
+      background: white;
+    }
+    h1 { font-size: 24px; color: #333; }
+    input {
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      font-size: 14px;
+    }
+    .error { color: red; font-size: 12px; display: none; }
+    button {
+      width: 100%;
+      padding: 10px;
+      margin: 20px 0;
+      border: none;
+      border-radius: 25px;
+      font-size: 16px;
+      cursor: pointer;
+      background-color: #007BFF;
+      color: white;
+    }
+    .link { display: block; margin-top: 10px; font-size: 14px; text-decoration: none; color: #007BFF; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Login</h1>
+    <form id="loginForm">
+      <input type="email" id="email" placeholder="Email" required>
+      <input type="password" id="password" placeholder="Password" required>
+      <p class="error" id="loginError">Invalid email or password</p>
+      <button type="submit">Login</button>
+    </form>
+    <a href="signup.html" class="link">Don't have an account? Sign Up</a>
+  </div>
+
+  <script>
+    document.getElementById("loginForm").addEventListener("submit", function(event) {
+      event.preventDefault();
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
+      const storedData = localStorage.getItem(email);
+      
+      if (storedData) {
+        const userData = JSON.parse(storedData);
+        if (userData.password === password) {
+          alert("Login successful! Redirecting to Dashboard...");
+          window.location.href = "dashboard.html";
+          return;
+        }
+      }
+      document.getElementById("loginError").style.display = "block";
+    });
+  </script>
+</body>
+</html>

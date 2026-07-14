@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Medical Reminder</title>
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(to bottom right, #FFD5E1, #C9EAF3);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    h1 {
+      color: #007BFF;
+    }
+    .container {
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  width: 95%; /* Increased the width to 95% */
+  max-width: 800px; /* Increased the max-width to 800px */
+  text-align: center;
+}
+
+    .button-group {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+    .button-group button {
+      padding: 10px 20px;
+      font-size: 16px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      background-color: #007BFF;
+      color: white;
+    }
+    .button-group button:hover {
+      background-color: #0056b3;
+    }
+    form {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    input, select, button {
+      padding: 10px;
+      font-size: 16px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+    }
+    button {
+      background-color: #007BFF;
+      color: white;
+      cursor: pointer;
+      border: none;
+    }
+    button:hover {
+      background-color: #0056b3;
+    }
+    .reminders {
+      list-style: none;
+      padding: 0;
+    }
+    .reminders li {
+      background: #f9f9f9;
+      padding: 10px;
+      margin-bottom: 10px;
+      border-radius: 5px;
+      text-align: left;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .remove-btn {
+      background: #ff4d4d;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      padding: 5px 10px;
+      cursor: pointer;
+    }
+    .remove-btn:hover {
+      background: #d90429;
+    }
+    .repeat-days {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+    }
+    .repeat-days label {
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+    }
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <h1>Medical Reminder</h1>
+  <div class="container">
+    <div class="button-group">
+      <button onclick="showForm('appointment')">Appointment Reminder</button>
+      <button onclick="showForm('medicine')">Medicine Reminder</button>
+    </div>
+
+    <form id="appointmentForm" class="hidden">
+      <label for="appointmentName">Appointment Name</label>
+      <input type="text" id="appointmentName" placeholder="Enter the name of your appointment" title="Enter appointment name" required>
+    
+      <label for="appointmentDateTime">Appointment Date & Time</label>
+      <input type="datetime-local" id="appointmentDateTime" title="Select the date and time for the appointment" required>
+    
+      <label for="appointmentEmail">Email Address</label>
+      <input type="email" id="appointmentEmail" placeholder="Enter your email address" title="Enter a valid email address" required>
+    
+      <button type="submit">Add Appointment Reminder</button>
+    </form>
+    
+
+    <!-- Medicine Reminder Form -->
+    <form id="medicineForm" class="hidden">
+      <!-- Medicine Name -->
+      <label for="medicineName">Medicine Name</label>
+      <input type="text" id="medicineName" placeholder="Enter the name of the medicine" title="Enter the medicine name" required>
+    
+      <!-- Medicine Time -->
+      <label for="medicineTime">Medicine Time</label>
+      <input type="time" id="medicineTime" title="Select the time for the medicine reminder" required>
+    
+      <!-- Medicine Email -->
+      <label for="medicineEmail">Email Address</label>
+      <input type="email" id="medicineEmail" placeholder="Enter your email address" title="Enter a valid email address" required>
+    
+      <!-- Repeat Days -->
+      <div class="repeat-days">
+        <label>
+          <input type="checkbox" value="0"> Sunday
+        </label>
+        <label>
+          <input type="checkbox" value="1"> Monday
+        </label>
+        <label>
+          <input type="checkbox" value="2"> Tuesday
+        </label>
+        <label>
+          <input type="checkbox" value="3"> Wednesday
+        </label>
+        <label>
+          <input type="checkbox" value="4"> Thursday
+        </label>
+        <label>
+          <input type="checkbox" value="5"> Friday
+        </label>
+        <label>
+          <input type="checkbox" value="6"> Saturday
+        </label>
+      </div>
+    
+      <button type="submit">Add Medicine Reminder</button>
+    </form>
+    
+
+    <ul id="reminderList" class="reminders"></ul>
+  </div>
+
+  <script>
+    let reminders = [];
+
+    // Show the selected form and hide the other
+    function showForm(type) {
+      document.getElementById('appointmentForm').classList.add('hidden');
+      document.getElementById('medicineForm').classList.add('hidden');
+      if (type === 'appointment') document.getElementById('appointmentForm').classList.remove('hidden');
+      if (type === 'medicine') document.getElementById('medicineForm').classList.remove('hidden');
+    }
+
+    // Handle Appointment Reminder Form Submission
+    document.getElementById('appointmentForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const name = document.getElementById('appointmentName').value;
+      const dateTime = document.getElementById('appointmentDateTime').value;
+      const email = document.getElementById('appointmentEmail').value;
+      const reminder = { type: 'appointment', name, dateTime, email };
+      reminders.push(reminder);
+      displayReminders();
+      sendReminder(reminder.type, reminder.name, reminder.dateTime, reminder.email);  // Send email immediately
+      document.getElementById('appointmentForm').reset();
+
+    });
+
+    // Handle Medicine Reminder Form Submission
+    document.getElementById('medicineForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const name = document.getElementById('medicineName').value;
+      const time = document.getElementById('medicineTime').value;
+      const email = document.getElementById('medicineEmail').value;
+      const repeatDays = Array.from(document.querySelectorAll('#medicineForm .repeat-days input:checked')).map(cb => parseInt(cb.value));
+      if (repeatDays.length === 0) {
+        alert("Please select at least one repeat day.");
+        return;
+      }
+      const reminder = { type: 'medicine', name, time, repeatDays, email };
+      reminders.push(reminder);
+      displayReminders();
+      document.getElementById('medicineForm').reset();
+    });
+
+    // Display all reminders
+    function displayReminders() {
+      const reminderList = document.getElementById('reminderList');
+      reminderList.innerHTML = '';
+      reminders.forEach((reminder, index) => {
+        const li = document.createElement('li');
+        if (reminder.type === 'appointment') {
+          li.innerHTML = `<span>Appointment: ${reminder.name} - ${reminder.dateTime} (Email: ${reminder.email})</span>
+                          <button class="remove-btn" onclick="removeReminder(${index})">Remove</button>`;
+        } else if (reminder.type === 'medicine') {
+          const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+          const selectedDays = reminder.repeatDays.map(day => days[day]).join(', ');
+          li.innerHTML = `<span>Medicine: ${reminder.name} - ${reminder.time} (Repeats: ${selectedDays}) (Email: ${reminder.email})</span>
+                          <button class="remove-btn" onclick="removeReminder(${index})">Remove</button>`;
+        }
+        reminderList.appendChild(li);
+      });
+    }
+
+    // Remove a reminder
+    function removeReminder(index) {
+      reminders.splice(index, 1);
+      displayReminders();
+    }
+
+    // Play alarm sound
+    function playAlarm() {
+      const audio = new Audio('alarm.mp3.wav'); // Ensure you have an alarm.mp3.wav file in the same directory
+      audio.play();
+    }
+
+    // Send reminder email
+    
+    async function sendReminder(type, name, dateTimeOrTime, email) {
+    console.log("Attempting to send email...");
+    console.log("Sending email to:", email);
+    console.log("Subject:", `${type} Reminder`);
+    console.log("Message:", `Reminder: Your ${type} (${name}) is scheduled for ${dateTimeOrTime}.`);
+
+    try {
+        const response = await fetch("http://localhost:3000/send-email", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                email: email,
+                subject: `${type} Reminder`,
+                message: `Reminder: Your ${type} (${name}) is scheduled for ${dateTimeOrTime}.`
+            })
+        });
+
+        if (!response.ok) {
+            const errorText = await response.text();
+            console.error('Failed to send email:', errorText);
+            throw new Error('Failed to send email');
+        }
+
+        const result = await response.text();
+        console.log("Email sent successfully:", result);
+    } catch (error) {
+        console.error('Error sending reminder:', error);
+    }
+}
+// Check reminders and trigger alarms
+
+function checkReminders() {
+  const now = new Date();
+  const currentDay = now.getDay(); // 0 = Sunday, 1 = Monday, ..., 6 = Saturday
+  const currentTime = now.toTimeString().slice(0, 5); // HH:MM
+  const currentDateTime = now.getFullYear() + "-" +
+    String(now.getMonth() + 1).padStart(2, "0") + "-" +
+    String(now.getDate()).padStart(2, "0") + "T" +
+    String(now.getHours()).padStart(2, "0") + ":" +
+    String(now.getMinutes()).padStart(2, "0");
+
+  reminders.forEach((reminder, index) => {
+    // Check if the reminder is for an appointment
+    if (reminder.type === 'appointment' && reminder.dateTime === currentDateTime) {
+      playAlarm(); // Play alarm sound
+      setTimeout(() => {
+        sendReminder(reminder.type, reminder.name, reminder.dateTime, reminder.email); // Send reminder email after alarm
+      }, 2000); // Delay to ensure the alarm is heard before the email is sent
+      reminders.splice(index, 1); // Remove the reminder after triggering
+      displayReminders(); // Update reminder list
+    }
+    
+    // Check if the reminder is for a medicine and the current time matches
+    else if (reminder.type === 'medicine' && reminder.repeatDays.includes(currentDay) && reminder.time === currentTime) {
+      playAlarm(); // Play alarm sound
+      setTimeout(() => {
+        sendReminder(reminder.type, reminder.name, reminder.time, reminder.email); // Send reminder email after alarm
+      }, 2000); // Delay to ensure the alarm is heard before the email is sent
+      reminders.splice(index, 1); // Remove the reminder after triggering
+      displayReminders(); // Update reminder list
+
+      // After the reminder is triggered, update the next reminder date for this medicine
+      updateNextReminderDate(reminder, index);
+    }
+  });
+}
+
+
+// Function to update the next reminder date for a medicine reminder
+function updateNextReminderDate(reminder, index) {
+  const currentDay = new Date().getDay();
+  let nextReminderDate = getNextReminderDate(reminder.repeatDays, currentDay);
+
+  if (nextReminderDate) {
+    // Set the next reminder date in the reminder object
+    reminder.nextReminderDate = nextReminderDate;
+
+    // Update the reminder list
+    reminders[index] = reminder;
+    displayReminders();
+  }
+}
+
+// Get the next reminder date based on selected days
+function getNextReminderDate(selectedDays, currentDay) {
+  const sortedDays = selectedDays.sort(); // Sort the selected days to handle them in order
+  const currentIndex = sortedDays.indexOf(currentDay);
+  
+  // Get the next index (alternating between the selected days)
+  const nextIndex = (currentIndex + 1) % sortedDays.length; // If it's the last day in the array, go back to the first
+  
+  const nextDay = sortedDays[nextIndex]; // Get the next day from the sorted array
+  const nextReminder = new Date();
+  nextReminder.setDate(nextReminder.getDate() + ((nextDay - currentDay + 7) % 7)); // Ensure it doesn't go negative
+  return nextReminder.toLocaleDateString(); // Return the next reminder date in a readable format
+}
+
+// Display all reminders
+function displayReminders() {
+  const reminderList = document.getElementById('reminderList');
+  reminderList.innerHTML = ''; // Clear existing reminders
+
+  reminders.forEach((reminder, index) => {
+    const li = document.createElement('li');
+
+    if (reminder.type === 'appointment') {
+      li.innerHTML = `<span>Appointment: ${reminder.name} - ${reminder.dateTime} (Email: ${reminder.email})</span>
+                      <button class="remove-btn" onclick="removeReminder(${index})">Remove</button>`;
+    } else if (reminder.type === 'medicine') {
+      const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const selectedDays = reminder.repeatDays.map(day => days[day]).join(', ');
+      
+      // Display the next reminder date if it's available
+      const nextReminderDate = reminder.nextReminderDate || 'N/A';
+      
+      li.innerHTML = `<span>Medicine: ${reminder.name} - ${reminder.time} (Repeats: ${selectedDays}) 
+                      (Next reminder: ${nextReminderDate}) (Email: ${reminder.email})</span>
+                      <button class="remove-btn" onclick="removeReminder(${index})">Remove</button>`;
+    }
+    reminderList.appendChild(li);
+  });
+}
+
+// Remove a reminder
+function removeReminder(index) {
+  reminders.splice(index, 1); // Remove the reminder from the array
+  displayReminders(); // Update the displayed reminders
+}
+
+
+    setInterval(checkReminders, 60000); // Check every minute
+  </script>
+</body>
+</html>

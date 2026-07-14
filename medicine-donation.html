@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Medicine Donation</title>
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(to bottom right, #FFD5E1, #C9EAF3);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    h1 {
+      color: #007BFF;
+    }
+    .container {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      width: 90%;
+      max-width: 600px;
+      text-align: center;
+    }
+    form {
+      display: grid;
+      gap: 10px;
+      margin-top: 20px;
+    }
+    input, textarea, button {
+      padding: 10px;
+      font-size: 16px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      width: 100%;
+    }
+    textarea {
+      resize: none;
+      height: 100px;
+    }
+    button {
+      background-color: #007BFF;
+      color: white;
+      cursor: pointer;
+      border: none;
+    }
+    button:hover {
+      background-color: #0056b3;
+    }
+    .message {
+      color: green;
+      margin-top: 10px;
+      display: none; /* Initially hidden */
+    }
+  </style>
+</head>
+<body>
+  <h1>Donate Medicine</h1>
+  <div class="container">
+    <p>Please fill out the form below to donate medicines. Ensure they meet the safety and quality guidelines.</p>
+    <form id="donationForm">
+      <input type="text" id="medicineName" placeholder="Medicine Name" required>
+      <input type="text" id="medicineDose" placeholder="Dose (e.g., 500 mg)" required>
+      <input type="text" id="pickupLocation" placeholder="Pickup Location" required>
+      <textarea id="constraints" placeholder="Add any additional constraints or details (e.g., expiry date, storage requirements)"></textarea>
+      <button type="submit">Submit Donation</button>
+    </form>
+    <p class="message" id="successMessage">Thank you for your donation! Your medicine will be picked up shortly.</p>
+  </div>
+
+  <script>
+    const form = document.getElementById('donationForm');
+    const successMessage = document.getElementById('successMessage');
+
+    // Form submission handler
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      // Get form values
+      const medicineName = document.getElementById('medicineName').value;
+      const medicineDose = document.getElementById('medicineDose').value;
+      const pickupLocation = document.getElementById('pickupLocation').value;
+      const constraints = document.getElementById('constraints').value;
+
+      // Simulate a backend save (or future API integration)
+      console.log('Medicine Donation Details:', {
+        medicineName,
+        medicineDose,
+        pickupLocation,
+        constraints,
+      });
+
+      // Show success message
+      successMessage.style.display = 'block';
+
+      // Clear the form fields
+      form.reset();
+
+      // Optional: Hide the success message after a few seconds
+      setTimeout(() => {
+        successMessage.style.display = 'none';
+      }, 5000); // Hide after 5 seconds
+    });
+  </script>
+</body>
+</html>

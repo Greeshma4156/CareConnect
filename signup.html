@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign Up - CareConnect</title>
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: linear-gradient(to bottom right, #FFD5E1, #C9EAF3);
+    }
+    .container {
+      text-align: center;
+      max-width: 400px;
+      width: 90%;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      border-radius: 20px;
+      padding: 20px;
+      background: white;
+    }
+    h1 { font-size: 24px; color: #333; }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      font-size: 14px;
+    }
+    .error { color: red; font-size: 12px; display: none; }
+    button {
+      width: 100%;
+      padding: 10px;
+      margin: 20px 0;
+      border: none;
+      border-radius: 25px;
+      font-size: 16px;
+      cursor: pointer;
+      background-color: #007BFF;
+      color: white;
+    }
+    button:disabled { background-color: #ccc; cursor: not-allowed; }
+    .link { display: block; margin-top: 10px; font-size: 14px; text-decoration: none; color: #007BFF; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Sign Up</h1>
+    <form id="signupForm">
+      <input type="text" id="fullname" placeholder="Full Name" required>
+      <input type="email" id="email" placeholder="Email" required>
+      <input type="password" id="password" placeholder="Password" required>
+      <input type="password" id="confirmPassword" placeholder="Confirm Password" required>
+      <p class="error" id="errorMsg">Passwords do not match</p>
+      <input type="number" id="age" placeholder="Age" min="1" required>
+      <select id="gender" required>
+        <option value="">Select Gender</option>
+        <option value="male">Male</option>
+        <option value="female">Female</option>
+        <option value="other">Other</option>
+      </select>
+      <input type="tel" id="phone" placeholder="Mobile Number (+1234567890)" pattern="^\+?\d{10,15}$" required>
+      <button type="submit" id="signupButton" disabled>Sign Up</button>
+    </form>
+    <a href="login.html" class="link">Already have an account? Login</a>
+  </div>
+
+  <script>
+    const form = document.getElementById('signupForm');
+    const signupButton = document.getElementById('signupButton');
+    const password = document.getElementById('password');
+    const confirmPassword = document.getElementById('confirmPassword');
+    const errorMsg = document.getElementById('errorMsg');
+
+    function validatePasswords() {
+      if (password.value !== confirmPassword.value) {
+        errorMsg.style.display = 'block';
+        signupButton.disabled = true;
+      } else {
+        errorMsg.style.display = 'none';
+        signupButton.disabled = false;
+      }
+    }
+
+    password.addEventListener('input', validatePasswords);
+    confirmPassword.addEventListener('input', validatePasswords);
+
+    form.addEventListener('submit', function(event) {
+      event.preventDefault();
+
+      const userData = {
+        fullname: document.getElementById('fullname').value,
+        email: document.getElementById('email').value,
+        password: password.value,
+        age: document.getElementById('age').value,
+        gender: document.getElementById('gender').value,
+        phone: document.getElementById('phone').value
+      };
+
+      localStorage.setItem(userData.email, JSON.stringify(userData));
+
+      alert('Sign-up successful! Redirecting to Login...');
+      window.location.href = 'login.html';
+    });
+  </script>
+</body>
+</html>

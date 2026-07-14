@@ -1,0 +1,11 @@
+/your-project-directory
+├── favicon.ico  <!-- Place the favicon here -->
+├── index.html
+├── signup.html
+├── login.html
+├── dashboard.html
+├── medical-remainder.html
+├── digital-prescription.html
+├── ai_consultation.html
+├── medical-donation.html
+└── server.js

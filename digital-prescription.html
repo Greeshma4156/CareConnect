@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Digital Prescription</title>
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(to bottom right, #FFD5E1, #C9EAF3);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    h1 {
+      color: #007BFF;
+    }
+    .container {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      width: 90%;
+      max-width: 800px;
+      text-align: center;
+    }
+    .role-buttons {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+    button {
+      padding: 10px 20px;
+      font-size: 16px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: 0.3s;
+      color: white;
+    }
+    .doctor-btn {
+      background-color: #007BFF;
+    }
+    .patient-btn {
+      background-color: #28a745;
+    }
+    #savePrescriptionBtn, #viewPrescriptionBtn {
+      background-color: #a0a0a0; /* Initially grey */
+      cursor: not-allowed;
+    }
+    button:hover {
+      opacity: 0.8;
+    }
+    form {
+      display: grid;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px;
+      font-size: 16px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+    }
+    textarea {
+      resize: none;
+      height: 80px;
+    }
+    .hidden {
+      display: none;
+    }
+    .prescription-item {
+      background: #f9f9f9;
+      padding: 15px;
+      border-radius: 5px;
+      margin-top: 10px;
+      text-align: left;
+    }
+    .patient-info {
+      margin-top: 20px;
+      padding: 15px;
+      background: #f9f9f9;
+      border-radius: 5px;
+      text-align: left;
+    }
+  </style>
+</head>
+<body>
+  <h1>Digital Prescription</h1>
+  <div class="container">
+    
+    <div class="role-buttons">
+      <button class="doctor-btn" onclick="showSection('doctor')">Doctor</button>
+      <button class="patient-btn" onclick="showSection('patient')">Patient</button>
+    </div>
+
+    <!-- Doctor Section -->
+    <div id="doctorSection" class="hidden">
+      <h2>Doctor Panel</h2>
+      <form id="doctorForm">
+        <input type="text" id="doctorName" placeholder="Doctor Name" required>
+        <input type="text" id="licenseNumber" placeholder="Medical License Number" required>
+        <input type="text" id="patientName" placeholder="Patient Name" required>
+        <input type="number" id="patientAge" placeholder="Patient Age" min="0" required>
+        <select id="patientGender">
+          <option value="">Select Gender</option>
+          <option value="Male">Male</option>
+          <option value="Female">Female</option>
+          <option value="Other">Other</option>
+        </select>
+        <textarea id="symptoms" placeholder="Symptoms" required></textarea>
+        <textarea id="diagnosis" placeholder="Diagnosis" required></textarea>
+        <textarea id="prescribedMedicines" placeholder="Prescribed Medicines (Name & Dosage)" required></textarea>
+        <textarea id="notes" placeholder="Additional Notes (Optional)"></textarea>
+        <button type="submit" id="savePrescriptionBtn" disabled>Save Prescription</button>
+      </form>
+      <div id="patientInfo" class="patient-info hidden">
+        <p><strong>Patient Name:</strong> <span id="displayPatientName"></span></p>
+        <p><strong>Prescription Code:</strong> <span id="displayPrescriptionCode"></span></p>
+      </div>
+      <div id="doctorPrescriptions"></div>
+    </div>
+
+    <!-- Patient Section -->
+    <div id="patientSection" class="hidden">
+      <h2>Patient Panel</h2>
+      <form id="patientForm">
+        <input type="text" id="searchPatientName" placeholder="Enter Your Name" required>
+        <input type="text" id="prescriptionCode" placeholder="Enter Prescription Code" required>
+        <button type="submit" id="viewPrescriptionBtn" disabled>View Prescription</button>
+      </form>
+      <div id="patientPrescription"></div>
+    </div>
+
+  </div>
+
+  <script>
+    const prescriptions = [];
+
+    function showSection(role) {
+      document.getElementById('doctorSection').classList.add('hidden');
+      document.getElementById('patientSection').classList.add('hidden');
+      if (role === 'doctor') document.getElementById('doctorSection').classList.remove('hidden');
+      if (role === 'patient') document.getElementById('patientSection').classList.remove('hidden');
+    }
+
+    // Enable "Save Prescription" button when all required fields are filled
+    const doctorInputs = document.querySelectorAll("#doctorForm input, #doctorForm select, #doctorForm textarea");
+    const saveButton = document.getElementById("savePrescriptionBtn");
+
+    function checkDoctorInputs() {
+      let allFilled = [...doctorInputs].every(input => input.value.trim() !== "");
+      saveButton.disabled = !allFilled;
+      saveButton.style.backgroundColor = allFilled ? "#007BFF" : "#a0a0a0";
+      saveButton.style.cursor = allFilled ? "pointer" : "not-allowed";
+    }
+
+    doctorInputs.forEach(input => input.addEventListener("input", checkDoctorInputs));
+
+    // Save Prescription (Doctor Panel)
+    document.getElementById('doctorForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const prescription = {
+        doctorName: document.getElementById('doctorName').value,
+        licenseNumber: document.getElementById('licenseNumber').value,
+        patientName: document.getElementById('patientName').value,
+        patientAge: document.getElementById('patientAge').value,
+        patientGender: document.getElementById('patientGender').value,
+        symptoms: document.getElementById('symptoms').value,
+        diagnosis: document.getElementById('diagnosis').value,
+        prescribedMedicines: document.getElementById('prescribedMedicines').value,
+        notes: document.getElementById('notes').value,
+        prescriptionCode: Math.random().toString(36).substring(2, 8).toUpperCase()
+      };
+
+      prescriptions.push(prescription);
+      alert(`Prescription Saved! Share this code with the patient: ${prescription.prescriptionCode}`);
+      document.getElementById('doctorForm').reset();
+      checkDoctorInputs();
+
+      // Display patient name and prescription code
+      document.getElementById('displayPatientName').textContent = prescription.patientName;
+      document.getElementById('displayPrescriptionCode').textContent = prescription.prescriptionCode;
+      document.getElementById('patientInfo').classList.remove('hidden');
+    });
+
+    // Enable "View Prescription" button when both fields are filled
+    const patientInputs = document.querySelectorAll("#patientForm input");
+    const viewButton = document.getElementById("viewPrescriptionBtn");
+
+    function checkPatientInputs() {
+      let allFilled = [...patientInputs].every(input => input.value.trim() !== "");
+      viewButton.disabled = !allFilled;
+      viewButton.style.backgroundColor = allFilled ? "#007BFF" : "#a0a0a0";
+      viewButton.style.cursor = allFilled ? "pointer" : "not-allowed";
+    }
+
+    patientInputs.forEach(input => input.addEventListener("input", checkPatientInputs));
+
+    // Retrieve Prescription (Patient Panel)
+    document.getElementById('patientForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const name = document.getElementById('searchPatientName').value;
+      const code = document.getElementById('prescriptionCode').value;
+      const prescription = prescriptions.find(p => p.patientName.toLowerCase() === name.toLowerCase() && p.prescriptionCode === code);
+
+      document.getElementById('patientPrescription').innerHTML = prescription ? `
+        <div class="prescription-item">
+          <p><strong>Doctor:</strong> ${prescription.doctorName}</p>
+          <p><strong>Patient:</strong> ${prescription.patientName}</p>
+          <p><strong>Symptoms:</strong> ${prescription.symptoms}</p>
+          <p><strong>Diagnosis:</strong> ${prescription.diagnosis}</p>
+          <p><strong>Medicines:</strong> ${prescription.prescribedMedicines}</p>
+          <p><strong>Notes:</strong> ${prescription.notes}</p>
+        </div>` : `<p>Prescription not found!</p>`;
+    });
+  </script>
+</body>
+</html>
